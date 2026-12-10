@@ -23,14 +23,19 @@ export default function OwnerAuthGate({ onAuthenticated }: OwnerAuthGateProps) {
     setStatusError(null);
     try {
       const resp = await fetch('/api/auth/status', { cache: 'no-store' });
+      const contentType = resp.headers.get('content-type') || '';
       if (!resp.ok) {
         throw new Error(`HTTP ${resp.status}`);
       }
+      if (!contentType.includes('application/json')) {
+        throw new Error('Non-JSON response');
+      }
       const data = (await resp.json()) as { configured: boolean; mode: AuthMode };
       setMode(data.mode);
-    } catch {
+    } catch (err) {
+      const detail = err instanceof Error ? err.message : 'Connection failed';
       setStatusError(
-        'Authentication server is unreachable. Start the Express backend (npm run dev / npm start) to unlock DashPro: Software Edition.'
+        `Authentication server is unreachable (${detail}). Ensure the Express /api backend is deployed and running to unlock DashPro: Software Edition.`
       );
       setMode(null);
     } finally {

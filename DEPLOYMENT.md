@@ -49,7 +49,7 @@ Make sure `.gitignore` excludes `node_modules/`, `dist/`, and local `.env` files
 
 ### Option A: Vercel (Frontend + Serverless `/api/*` Auth)
 
-The repository includes `/api/[...path].ts`, which mounts the Express auth and API routes (`/api/auth/*`, `/api/health`, `/api/export/resume`, `/api/vault/validate`) as a Vercel Serverless Function alongside the Vite frontend (`vercel.json`):
+The repository includes `/api/index.ts`, which mounts the Express auth and API routes (`/api/auth/*`, `/api/health`, `/api/export/resume`, `/api/vault/validate`) as a Vercel Serverless Function alongside the Vite frontend (`vercel.json`):
 
 1. Add `DASHPRO_OWNER_USERNAME`, `DASHPRO_OWNER_PASSWORD`, and `DASHPRO_SESSION_SECRET` (32+ random characters) under **Project Settings → Environment Variables**.
 2. Push to GitHub and click **Deploy** on Vercel (`npm install`, `npm run build`, output `dist`).
