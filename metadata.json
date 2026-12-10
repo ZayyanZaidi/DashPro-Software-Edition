@@ -1,0 +1,6 @@
+{
+  "name": "ERN Forge",
+  "description": "Personal software engineering student-to-pro workbench built on zero-DB ERN and browser-side Python (Pyodide) over an interactive monochrome ASCII and glitch canvas.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
