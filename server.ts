@@ -233,7 +233,14 @@ export function createApp() {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
-  app.use(express.json({ limit: '256kb' }));
+  const jsonParser = express.json({ limit: '256kb' });
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    if (req.body !== undefined && req.body !== null) {
+      next();
+      return;
+    }
+    jsonParser(req, res, next);
+  });
 
   app.get('/api/health', (_req: Request, res: Response) => {
     res.json({
@@ -529,4 +536,6 @@ async function startServer() {
   });
 }
 
-startServer();
+if (!process.env.VERCEL && !process.env.VERCEL_ENV) {
+  startServer();
+}

@@ -23,8 +23,8 @@ Verify that `dist/index.html` and `dist/src/assets/images/` exist after `npm run
 Because **DashPro: Software Edition** enforces server-verified authentication (`server.ts`) without exposing credentials in browser DevTools, configure server-only environment variables on your host (never prefix them with `VITE_`):
 
 - `DASHPRO_OWNER_USERNAME` — your private login handle
-- `DASHPRO_OWNER_PASSWORD` — strong passphrase (recommended 12+ chars)
-- `DASHPRO_SESSION_SECRET` — random 32+ char hex secret for signing in-memory session tokens (optional; auto-generated per boot if omitted)
+- `DASHPRO_OWNER_PASSWORD` — strong passphrase (recommended 10+ chars)
+- `DASHPRO_SESSION_SECRET` — random 32+ char hex secret for signing in-memory session tokens
 
 > **Important**: If `DASHPRO_OWNER_USERNAME` / `DASHPRO_OWNER_PASSWORD` are not pre-set, the first visitor can claim the workspace once per server boot via **Private Owner Setup**. Always set environment secrets before hosting on a public URL so only you can sign in.
 
@@ -45,9 +45,20 @@ Make sure `.gitignore` excludes `node_modules/`, `dist/`, and local `.env` files
 
 ---
 
-## 4. Deploy with Express Backend (Recommended for Full Owner Auth)
+## 4. Deploy on Vercel or Node/Express
 
-Run the built SPA alongside the Express auth & API server (`server.ts`) on Railway, Render, Fly.io, Cloud Run, or a Node VPS:
+### Option A: Vercel (Frontend + Serverless `/api/*` Auth)
+
+The repository includes `/api/[...path].ts`, which mounts the Express auth and API routes (`/api/auth/*`, `/api/health`, `/api/export/resume`, `/api/vault/validate`) as a Vercel Serverless Function alongside the Vite frontend (`vercel.json`):
+
+1. Add `DASHPRO_OWNER_USERNAME`, `DASHPRO_OWNER_PASSWORD`, and `DASHPRO_SESSION_SECRET` (32+ random characters) under **Project Settings → Environment Variables**.
+2. Push to GitHub and click **Deploy** on Vercel (`npm install`, `npm run build`, output `dist`).
+
+*(Setting all three environment variables is essential on Vercel so owner credentials and token verification remain consistent across serverless cold starts.)*
+
+### Option B: Self-Hosting with Node / Express
+
+Run the built SPA alongside the Express server (`server.ts`) on Railway, Render, Fly.io, or Cloud Run:
 
 ```bash
 npm run build
@@ -55,10 +66,6 @@ NODE_ENV=production PORT=3000 npm start
 ```
 
 Set `DASHPRO_OWNER_USERNAME`, `DASHPRO_OWNER_PASSWORD`, and `DASHPRO_SESSION_SECRET` in your provider's secret manager.
-
-### Static-Only Vercel Note
-
-`vercel.json` builds the Vite frontend (`npm run build` → `dist`), which does not run the Express `server.ts` backend automatically. Since **Owner Login** strictly refuses to unlock without `/api/auth/status` and `/api/auth/session` verification, host the full Express app (via a Node deployment or serverless `/api` adapter) whenever you want the workspace accessible online.
 
 ---
 
